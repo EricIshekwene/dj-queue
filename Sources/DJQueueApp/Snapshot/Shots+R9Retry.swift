@@ -6,6 +6,7 @@ import SwiftUI
 /// Round 22 (prefix r22-): the chip is one calm pill ("Retrying Thu 8:00 am", no try count, no error), the inspector keeps
 /// the error behind Details, and Threads' expired sign-in is one "Reconnect Threads in Postiz" item (Problems, the
 /// attention card, the menu bar) while its posts wait.
+/// Round 41 (prefix r41-): Threads' "could not process the media" retries like any media problem.
 extension SnapshotShots {
   static func r9retry(_ c: SnapshotContext) -> [Shot] {
     let pm = c.postiz
@@ -72,6 +73,12 @@ extension SnapshotShots {
       },
       c.main("r22-inspector-retrying", pm) { m in
         scheduled(m) { $0.state == .failed && $0.platform == .tiktok && $0.resolution == "retried" }
+      },
+      // Round 41 (last: it ends the sample's Threads sign-in outage): Threads' "could not process the media" is a calm
+      // Retrying chip with the error behind Details, not a Problem.
+      c.main("r41-threads-retrying", pm) { m in
+        _ = try? m.store.db.run("DELETE FROM kv WHERE key='postiz.signIn.threads'")
+        scheduled(m) { $0.state == .failed && $0.platform == .threads && $0.resolution == nil }
       },
     ]
   }
