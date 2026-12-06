@@ -110,7 +110,8 @@ extension SampleData {
     try seedRetries(store: store, now: now, today: today, tomorrow: tomorrow, dm: dm, renderId: renderId) {
       try job($0, phase: $1, remote: $2, close: $3, test: false, at: nil, error: $4, url: nil)
     }
-    let thMsg = "Something went wrong at the platform"
+    // Round 41: Postiz's text when Threads' own processing of the media fails (it retries with fresh media).
+    let thMsg = "Threads could not process the media, please check the media format and try again"
     let th = try extra(.threads, .failed, error: (.uploadFailed, thMsg + " — \(PostizService.retryingNote)"))
     try job(th, phase: .closed, remote: "ERROR", close: .error, error: thMsg)
     var waiting = PostizAutoRetries()

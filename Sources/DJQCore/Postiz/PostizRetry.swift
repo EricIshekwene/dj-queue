@@ -265,6 +265,11 @@ extension PostizService {
     + #"re ?connect\w*|re ?link\w*|disconnected|not connected|logged out|signed out|"#
     + #"(log ?in|sign ?in|session|credentials?) (has |is )?(expired|required|invalid|revoked)|(log|sign) ?in again|"#
     + #"(need|needs|have|has) to (log|sign) ?in|scopes? not authori[sz]ed|refresh ?needed|channel (is |was )?disabled)\b"#
+  /// Postiz's text when Threads' media container ends in ERROR or EXPIRED with no reason of its own. It says "check the
+  /// media format", but the same render posts fine elsewhere and on a later try: no Threads post exists, so it retries
+  /// with fresh media. The whole generic sentence is matched so it can be cut out and what's left read on its own.
+  static let threadsCouldNotProcess = #"\bthreads\s+could\s*n[o'’]?t\s+process\s+the\s+media\b"#
+    + #"([,.;:]?\s*(please\s+)?check\s+the\s+media\s+format(\s+and\s+try\s+again)?\b)?"#
   /// On YouTube these may come after the video exists (the thumbnail step, "we uploaded your video but …").
   static let youTubeMayExist = #"\b(thumbnails?|uploaded (your |the )?video|video (was |has been )?uploaded)\b"#
 
@@ -322,14 +327,23 @@ extension PostizService {
   }
 
   /// The one reading of a Postiz ERROR (round 22). The order matters: copyright first, then anything that says the
-  /// platform may have it, then media and sign-in (unless a policy word is there too), then the old veto, then YouTube's
+  /// platform may have it, then Threads' "could not process the media" (media, though it names the format), then a size
+  /// or format problem, then media and sign-in (unless a policy word is there too), then the old veto, then YouTube's
   /// rule (only the upload quota retries; any other error may come after the video exists).
   public static func classify(_ message: String, on platform: Platform) -> PostizFailureKind {
     if isCopyright(message) { return .copyright }
     let m = normalized(message)
     func has(_ re: String) -> Bool { m.range(of: re, options: .regularExpression) != nil }
-    if has(alreadyThere) || has(sizeOrFormat) { return .stays }
+    if has(alreadyThere) { return .stays }
     let policy = has(policyWords)
+    if platform == .threads, has(threadsCouldNotProcess), !policy {
+      // What's left is read on its own (a sign-in, a format, a permission or a 400 keeps its own reading); with nothing
+      // more said, it is media: the retry uploads the file again.
+      let rest = m.replacingOccurrences(of: threadsCouldNotProcess, with: " ", options: .regularExpression)
+      let kind = classify(rest, on: .threads)
+      return kind == .retries ? .media : kind
+    }
+    if has(sizeOrFormat) { return .stays }
     let mayExist = platform == .youtube && (has(youTubeMayExist) || has(youTubeAfterUpload))
     if !policy, platform == .youtube ? isYouTubeSourceMediaProblem(message) : isMediaProblem(message) { return .media }
     if !policy, !mayExist, isSignInProblem(message) { return .signIn }

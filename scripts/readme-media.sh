@@ -156,6 +156,9 @@ H=screens
 gif self-healing        $H/r9-posts-scheduled-light $H/r22-inspector-retrying-light $H/r22-posts-signin-light
 still self-healing-retrying $H/r22-inspector-retrying-light
 still self-healing-signin   $H/r22-posts-signin-light
+# Round 41: Threads' "could not process the media" is a calm Retrying chip, its error behind Details.
+still threads-media-retrying      $H/r41-threads-retrying-light
+still threads-media-retrying-dark $H/r41-threads-retrying-dark
 
 U=photo-audio
 # Round 23: photo with audio. The whole editor as a photo post gets its audio and carries on as the clip editor, then

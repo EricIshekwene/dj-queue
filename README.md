@@ -108,6 +108,12 @@ Recorded off screen from the app's own click-through checks: each frame is a rea
 |---|---|
 | ![Posts list and inspector with a retrying post](docs/media/self-healing.gif) | ![Reconnect Threads in Postiz, posts wait](docs/media/self-healing-signin.jpg) |
 
+**Threads' "could not process the media" retries too (v0.31.2).** When Threads' own processing of a video fails, Postiz reports *"Threads could not process the media, please check the media format and try again"*, even for a file that posted fine on Threads before. That now retries by itself with freshly uploaded media like any other hiccup, instead of sitting in Problems; a real format reason, a duplicate or a policy block on Threads still stays with you.
+
+| A Threads processing failure retries by itself: a calm chip, the error behind Details, no Problem | The same in dark |
+|---|---|
+| ![Threads failure retrying by itself](docs/media/threads-media-retrying.jpg) | ![Threads failure retrying by itself, dark](docs/media/threads-media-retrying-dark.jpg) |
+
 **Photo with audio (v0.17.0).** Pick a photo and an audio file and DJ Queue makes a video of that photo, as long as the audio. The whole photo shows by default, in a 9:16 video over a blurred copy of itself, so a flyer or a square photo loses nothing; Fill the frame crops it like a clip instead. From then on it is a clip: the clip editor (trim, timed texts, cover, captions), the Queue with no score, the same loudness as every clip, and every platform a video posts to, YouTube Shorts included. Add audio from a photo post's editor or its ⋯ menu, or choose it in the import sheet and every photo becomes its own video. Change the audio or take it off again while nothing of it is scheduled; each step has Undo. The photo and the audio you picked are only read.
 
 | Add audio — the photo's editor carries on as the clip editor; change the audio or take it off again | Photos with audio in one go — each photo becomes its own video |
