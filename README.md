@@ -110,7 +110,7 @@ Recorded off screen from the app's own click-through checks: each frame is a rea
 
 **Threads' "could not process the media" retries too (v0.31.2).** When Threads' own processing of a video fails, Postiz reports *"Threads could not process the media, please check the media format and try again"*, even for a file that posted fine on Threads before. That now retries by itself with freshly uploaded media like any other hiccup, instead of sitting in Problems; a real format reason, a duplicate or a policy block on Threads still stays with you.
 
-| A Threads processing failure is a calm Retrying chip, the error behind Details | The same in dark |
+| A Threads processing failure retries by itself: a calm chip, the error behind Details, no Problem | The same in dark |
 |---|---|
 | ![Threads failure retrying by itself](docs/media/threads-media-retrying.jpg) | ![Threads failure retrying by itself, dark](docs/media/threads-media-retrying-dark.jpg) |
 

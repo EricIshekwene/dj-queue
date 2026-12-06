@@ -13,8 +13,9 @@ format veto (`sizeOrFormat`), so the post stayed with Eric and Doctor showed `po
 1. **Ship the 15 Nov fix as it was reviewed.** On Threads only, Postiz's generic sentence (what it writes when Threads'
    media container ends in ERROR or EXPIRED without a reason) reads as **media**: the post retries with its media
    uploaded again, on the usual no-cap backoff (+1 h, +6 h, then Threads' slot every day). The sentence is cut out
-   before the size/format check, so a real reason after it ("…: unsupported codec", "…: file exceeds 1GB"), a duplicate
-   or a policy word still stays with Eric. Other platforms read the same words as before. Why: Eric's standing rule
+   first and what's left is read on its own (review fix): a real reason after it ("…: unsupported codec", "…: file
+   exceeds 1GB", a permission, a 400) stays with Eric, an expired token waits for the channel's sign-in, and a duplicate
+   or a policy word anywhere still stays. Spaces and line breaks inside the sentence don't matter. Other platforms read the same words as before. Why: Eric's standing rule
    (R22) is that a failure the app can fix never asks for him, with no retry cap; the diagnosis's "one retry, then fail"
    is overruled by that rule.
 2. **The two failures already sitting there re-queue by themselves on the first tick after the update.** The engine's
@@ -27,7 +28,9 @@ format veto (`sizeOrFormat`), so the post stayed with Eric and Doctor showed `po
    calm *Retrying …* chip and Doctor's `postiz.auto_retry` (info) together. Surfaces checked: Calendar (Day, 3 Day, Week),
    Posts (Scheduled, Problems, inspector), menu bar, attention card, Doctor, `djq status/posts/postiz status`.
 4. **Sample data:** the Postiz sample's Threads failure now carries this sentence, and a new shot `r41-threads-retrying`
-   (the last of `r9retry`: it ends the sample's Threads sign-in outage) shows its chip and Details for the README.
+   (the last of `r9retry`: it ends the sample's Threads sign-in outage) shows it in Posts → Scheduled: a calm *Retry
+   waits* chip (the sample has another post of that version still sending), the error behind Details, one fewer
+   Problem.
 5. **The bt709 colour-tag cleanup is not done.** The 5 Nov Mix Session sources are 10-bit HEVC HLG / BT.2020 (real
    HDR), not 8-bit SDR. Renders convert them to 8-bit without tone mapping, so the HLG transfer and BT.2020 primaries
    tags describe the pixels better than bt709 would; the `-colorspace bt709` matrix tag is the inaccurate one. Retagging
@@ -36,5 +39,6 @@ format veto (`sizeOrFormat`), so the post stayed with Eric and Doctor showed `po
    renders post fine). Left for a round of its own if Eric wants it.
 6. **Tests:** `R41ThreadsMediaRetryTests`: the container texts; a Threads failure left the way v0.31 left it (no retry
    record, a Problem, Doctor `posts.failed`) re-queues on the next tick with a live attempt at least an hour out, no
-   Problem and Doctor `postiz.auto_retry`; a real codec reason still stays. Both behaviour tests fail on v0.31.1's
-   classifier.
+   Problem, the media uploaded again and Doctor `postiz.auto_retry`; what follows the sentence keeps its own reading; a
+   real codec reason still stays. The container-text and pickup tests fail on v0.31.1's classifier (the codec test
+   passes there too, as it should).

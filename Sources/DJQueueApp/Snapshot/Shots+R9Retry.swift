@@ -77,6 +77,9 @@ extension SnapshotShots {
       // Round 41 (last: it ends the sample's Threads sign-in outage): Threads' "could not process the media" is a calm
       // Retrying chip with the error behind Details, not a Problem.
       c.main("r41-threads-retrying", pm) { m in
+        struct Cache: Encodable { var fetchedAt: Date; var integrations: [PostizIntegration] }
+        let healthy = PostizSamples.channels.map { c -> PostizIntegration in var c = c; c.refreshNeeded = false; return c }
+        try? m.store.setKV(PostizChannelCache.kvKey, Cache(fetchedAt: m.now.addingTimeInterval(-25 * 60), integrations: healthy))
         _ = try? m.store.db.run("DELETE FROM kv WHERE key='postiz.signIn.threads'")
         scheduled(m) { $0.state == .failed && $0.platform == .threads && $0.resolution == nil }
       },

@@ -265,11 +265,11 @@ extension PostizService {
     + #"re ?connect\w*|re ?link\w*|disconnected|not connected|logged out|signed out|"#
     + #"(log ?in|sign ?in|session|credentials?) (has |is )?(expired|required|invalid|revoked)|(log|sign) ?in again|"#
     + #"(need|needs|have|has) to (log|sign) ?in|scopes? not authori[sz]ed|refresh ?needed|channel (is |was )?disabled)\b"#
-  /// Threads' generic text when its own processing of the video container fails. It says "check the media format", but
-  /// the same render posts fine elsewhere and on a later try: no Threads post exists, so it retries with fresh media.
-  /// The whole generic sentence is matched so it can be cut out: a size or format word in what's left still stays.
-  static let threadsCouldNotProcess = #"\bthreads could ?n[o'’]?t process the media\b"#
-    + #"([,.;:]? ?(please )?check the media format( and try again)?\b)?"#
+  /// Postiz's text when Threads' media container ends in ERROR or EXPIRED with no reason of its own. It says "check the
+  /// media format", but the same render posts fine elsewhere and on a later try: no Threads post exists, so it retries
+  /// with fresh media. The whole generic sentence is matched so it can be cut out and what's left read on its own.
+  static let threadsCouldNotProcess = #"\bthreads\s+could\s*n[o'’]?t\s+process\s+the\s+media\b"#
+    + #"([,.;:]?\s*(please\s+)?check\s+the\s+media\s+format(\s+and\s+try\s+again)?\b)?"#
   /// On YouTube these may come after the video exists (the thumbnail step, "we uploaded your video but …").
   static let youTubeMayExist = #"\b(thumbnails?|uploaded (your |the )?video|video (was |has been )?uploaded)\b"#
 
@@ -337,8 +337,11 @@ extension PostizService {
     if has(alreadyThere) { return .stays }
     let policy = has(policyWords)
     if platform == .threads, has(threadsCouldNotProcess), !policy {
+      // What's left is read on its own (a sign-in, a format, a permission or a 400 keeps its own reading); with nothing
+      // more said, it is media: the retry uploads the file again.
       let rest = m.replacingOccurrences(of: threadsCouldNotProcess, with: " ", options: .regularExpression)
-      if rest.range(of: sizeOrFormat, options: .regularExpression) == nil { return .media }
+      let kind = classify(rest, on: .threads)
+      return kind == .retries ? .media : kind
     }
     if has(sizeOrFormat) { return .stays }
     let mayExist = platform == .youtube && (has(youTubeMayExist) || has(youTubeAfterUpload))

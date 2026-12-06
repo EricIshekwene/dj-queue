@@ -13,6 +13,8 @@ import Testing
   /// Postiz's other Threads container texts: not finding the container yet is a plain wait.
   @Test func threadsContainerTextsRetry() {
     #expect(PostizService.classify(Self.generic, on: .threads) == .media)
+    #expect(PostizService.classify("Threads  could not\nprocess the media,\nplease check the media format and try again",
+                                   on: .threads) == .media)
     #expect(PostizService.classify("Threads could not find the media container yet, please try again in a few seconds",
                                    on: .threads) == .retries)
   }
@@ -42,8 +44,10 @@ import Testing
     rig.f.clock.advance(2 * 86400)
     try rig.f.updateSettings { $0.paused = false }
     let now = rig.f.clock.now
+    let uploads = rig.fake.uploadCount
     rig.tick(2)
     let list = try r8.attempts(rig, t)
+    #expect(rig.fake.uploadCount > uploads)  // the retry uploads the media again
     #expect(list.count == 2 && list[1].kind == .retry)
     #expect(list[1].scheduledAt >= now.addingTimeInterval(3600))
     #expect(try rig.store.post(id: t.id)?.resolution == "retried")
@@ -52,6 +56,19 @@ import Testing
     let findings = Doctor(store: rig.store).run().findings
     #expect(!findings.contains { $0.id == "posts.failed" })
     #expect(findings.contains { $0.id == "postiz.auto_retry" && $0.severity == .info })
+  }
+
+  /// Review: what follows the generic sentence keeps its own reading. A sign-in waits for the channel; a permission,
+  /// a 400 or a private account stays with Eric; a plain "try again later" is still media.
+  @Test(arguments: [
+    ("Threads could not process the media, please check the media format and try again: access token expired", PostizFailureKind.signIn),
+    ("Threads could not process the media: invalid parameter (400)", .stays),
+    ("Threads could not process the media: permission denied", .stays),
+    ("Threads could not process the media: account is private", .stays),
+    ("Threads could not process the media. Please try again later", .media),
+  ])
+  func whatFollowsTheSentenceKeepsItsReading(_ m: String, _ want: PostizFailureKind) {
+    #expect(PostizService.classify(m, on: .threads) == want)
   }
 
   /// The same text on another platform, or with a real format reason from Threads, still stays with Eric.

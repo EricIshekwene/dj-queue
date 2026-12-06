@@ -218,7 +218,7 @@ a rate or a quota.
 Round 22 reads two kinds before the veto (`PostizService.classify`), unless a policy word is there too:
 
 - first, a size, length, type or format word (too large, exceeds, duration, format, codec, file type, …) always stays,
-  with one exception: on Threads, Meta's generic "Threads could not process the media, please check the media format
+  with one exception: on Threads, Postiz's generic "Threads could not process the media, please check the media format
   and try again" (its own processing hiccup, no post made) reads as **media**, unless what's left of the message has a
   size or format word of its own or a policy word;
 - **media** (a media word: media, file, url, upload, download, fetch; and a "gone" word: expired, not found, 404, an
